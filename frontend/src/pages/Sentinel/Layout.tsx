@@ -5,6 +5,7 @@ import { useSentinelLists, useSentinelRules, useSentinelStatus } from "src/hooks
 import { formatDateTime, getLocale, T } from "src/locale";
 import Bans from "./Bans";
 import Lists from "./Lists";
+import Patches from "./Patches";
 import RateLimits from "./RateLimits";
 import Rules from "./Rules";
 import UnderAttack from "./UnderAttack";
@@ -42,9 +43,9 @@ function Tile({
 	);
 }
 
-type Tab = "rules" | "lists" | "under-attack" | "bans" | "rate-limits";
+type Tab = "rules" | "lists" | "patches" | "under-attack" | "bans" | "rate-limits";
 
-const TABS: Tab[] = ["rules", "lists", "under-attack", "bans", "rate-limits"];
+const TABS: Tab[] = ["rules", "lists", "patches", "under-attack", "bans", "rate-limits"];
 
 export default function Layout() {
 	const [tab, setTab] = useState<Tab>("rules");
@@ -165,6 +166,8 @@ export default function Layout() {
 					<Rules />
 				) : tab === "lists" ? (
 					<Lists />
+				) : tab === "patches" ? (
+					<Patches />
 				) : tab === "under-attack" ? (
 					<UnderAttack />
 				) : tab === "bans" ? (

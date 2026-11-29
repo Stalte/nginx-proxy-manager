@@ -3,20 +3,24 @@ import {
 	getSentinelAlerts,
 	getSentinelAutoban,
 	getSentinelBans,
+	getSentinelBundle,
 	getSentinelList,
 	getSentinelLists,
 	getSentinelRateLimits,
 	getSentinelRules,
 	getSentinelStatus,
+	getSentinelTemplates,
 	getSentinelUnderAttack,
 	getSentinelUnderAttackEvents,
 	type SentinelAlerts,
 	type SentinelAutoban,
 	type SentinelBan,
+	type SentinelBundle,
 	type SentinelList,
 	type SentinelRateLimit,
 	type SentinelRule,
 	type SentinelStatus,
+	type SentinelTemplate,
 	type SentinelUnderAttackEvent,
 	type SentinelUnderAttackHost,
 	saveSentinelList,
@@ -103,6 +107,22 @@ const useSentinelRateLimits = (options = {}) =>
 		...options,
 	});
 
+const useSentinelBundle = (options = {}) =>
+	useQuery<SentinelBundle, Error>({
+		queryKey: ["sentinel-bundle"],
+		queryFn: getSentinelBundle,
+		staleTime: 30 * 1000,
+		...options,
+	});
+
+const useSentinelTemplates = (options = {}) =>
+	useQuery<SentinelTemplate[], Error>({
+		queryKey: ["sentinel-templates"],
+		queryFn: getSentinelTemplates,
+		staleTime: 60 * 1000,
+		...options,
+	});
+
 const useInvalidateSentinel = () => {
 	const queryClient = useQueryClient();
 	return () => {
@@ -116,6 +136,8 @@ const useInvalidateSentinel = () => {
 		queryClient.invalidateQueries({ queryKey: ["sentinel-bans"] });
 		queryClient.invalidateQueries({ queryKey: ["sentinel-autoban"] });
 		queryClient.invalidateQueries({ queryKey: ["sentinel-rate-limits"] });
+		queryClient.invalidateQueries({ queryKey: ["sentinel-bundle"] });
+		queryClient.invalidateQueries({ queryKey: ["sentinel-templates"] });
 		queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
 	};
 };
@@ -141,11 +163,13 @@ export {
 	useSentinelAlerts,
 	useSentinelAutoban,
 	useSentinelBans,
+	useSentinelBundle,
 	useSentinelList,
 	useSentinelLists,
 	useSentinelRateLimits,
 	useSentinelRules,
 	useSentinelStatus,
+	useSentinelTemplates,
 	useSentinelUnderAttack,
 	useSentinelUnderAttackEvents,
 	useSetSentinelList,

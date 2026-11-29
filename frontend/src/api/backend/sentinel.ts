@@ -112,7 +112,42 @@ export interface SentinelUnderAttackHost {
 	until: string | null;
 	reason: string;
 	noAutoban: boolean;
+	body: SentinelBodyMode;
+	bodyMaxKb: number;
 	rateLimit: { id: number; name: string } | null;
+}
+
+export type SentinelBodyMode = "off" | "log" | "block";
+
+export interface SentinelHostExtras {
+	noAutoban: boolean;
+	body: SentinelBodyMode;
+	bodyMaxKb: number;
+}
+
+export interface SentinelBundle {
+	serial: number;
+	version: string;
+	published: string | null;
+	source: "builtin" | "installed";
+	signatures: number;
+	templates: number;
+	installedAt: string | null;
+	checkedAt: string | null;
+	error: string;
+	settings: { url: string; autoUpdate: boolean };
+}
+
+export interface SentinelTemplate {
+	id: string;
+	cves: string[];
+	severity: string;
+	products: string;
+	// text by language code ("en" always present)
+	title: Record<string, string>;
+	description: Record<string, string>;
+	falsePositives: Record<string, string>;
+	needsExempt: boolean;
 }
 
 export interface SentinelBan {
@@ -258,9 +293,9 @@ export async function saveSentinelUnderAttack(
 	hostId: number,
 	underAttack: SentinelUnderAttackMode,
 	config: SentinelUnderAttackConfig,
-	noAutoban: boolean,
+	extras: SentinelHostExtras,
 ): Promise<SentinelUnderAttackHost> {
-	return await api.put({ url: `/sentinel/under-attack/${hostId}`, data: { underAttack, config, noAutoban } });
+	return await api.put({ url: `/sentinel/under-attack/${hostId}`, data: { underAttack, config, ...extras } });
 }
 
 export async function deactivateSentinelUnderAttack(hostId: number): Promise<boolean> {
@@ -316,4 +351,37 @@ export async function saveSentinelRateLimit(r: Partial<SentinelRateLimit>): Prom
 
 export async function deleteSentinelRateLimit(id: number): Promise<boolean> {
 	return await api.del({ url: `/sentinel/rate-limits/${id}` });
+}
+
+export async function getSentinelBundle(): Promise<SentinelBundle> {
+	return await api.get({ url: "/sentinel/bundle" });
+}
+
+export async function saveSentinelBundleSettings(url: string, autoUpdate: boolean): Promise<SentinelBundle> {
+	return await api.put({ url: "/sentinel/bundle", data: { url, autoUpdate } });
+}
+
+export async function checkSentinelBundle(): Promise<SentinelBundle> {
+	return await api.post({ url: "/sentinel/bundle/check" });
+}
+
+export async function uploadSentinelBundle(bundle: File, signature: File): Promise<SentinelBundle> {
+	const data = new FormData();
+	data.append("bundle", bundle);
+	data.append("signature", signature);
+	return await api.post({ url: "/sentinel/bundle/upload", data });
+}
+
+export async function getSentinelTemplates(): Promise<SentinelTemplate[]> {
+	return await api.get({ url: "/sentinel/templates" });
+}
+
+export async function createSentinelRuleFromTemplate(data: {
+	templateId: string;
+	action: "log" | "block";
+	scope: "all" | "hosts";
+	hostIds: number[];
+	exemptListId: number;
+}): Promise<SentinelRule> {
+	return await api.post({ url: "/sentinel/rules/from-template", data });
 }

@@ -50,6 +50,23 @@
 						"no_autoban": {
 							"type": "boolean",
 							"example": false
+						},
+						"body": {
+							"type": "string",
+							"enum": [
+								"off",
+								"log",
+								"block"
+							],
+							"description": "Request body inspection",
+							"example": "off"
+						},
+						"body_max_kb": {
+							"type": "integer",
+							"minimum": 16,
+							"maximum": 8192,
+							"description": "Largest body inspected (KiB); larger bodies pass",
+							"example": 1024
 						}
 					}
 				}

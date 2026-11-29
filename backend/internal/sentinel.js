@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import errs from "../lib/error.js";
+import { templateRule } from "../lib/sentinel/bundle.js";
 import { compile, PATHS } from "../lib/sentinel/compile.js";
 import { fetchFeed } from "../lib/sentinel/feeds.js";
 import * as geoip from "../lib/sentinel/geoip.js";
@@ -18,6 +19,7 @@ import ruleModel from "../models/sentinel_rule.js";
 import internalAuditLog from "./audit-log.js";
 import internalNginx from "./nginx.js";
 import internalAutoban from "./sentinel-autoban.js";
+import internalBundle from "./sentinel-bundle.js";
 import internalUnderAttack from "./sentinel-underattack.js";
 
 // Bumped when the per-host Sentinel template changes, so existing host configs are
@@ -178,6 +180,7 @@ const internalSentinel = {
 			proxyHosts,
 			redirectionHosts,
 			hostSettings,
+			bodySignatures: internalBundle.active().signatures,
 		});
 		const tmp = `${PATHS.rules}.tmp`;
 		fs.writeFileSync(tmp, JSON.stringify(config));
@@ -237,6 +240,7 @@ const internalSentinel = {
 		for (const d of [PATHS.dir, PATHS.lists]) {
 			fs.mkdirSync(d, { recursive: true });
 		}
+		internalBundle.init(() => internalSentinel.deploy());
 		try {
 			await internalSentinel.regenerateHostsOnce();
 		} catch (err) {
@@ -249,6 +253,7 @@ const internalSentinel = {
 		}
 		internalUnderAttack.start();
 		internalAutoban.start();
+		internalBundle.start();
 		if (!feedTimer) {
 			setTimeout(() => internalSentinel.refreshDueFeeds(), 20 * 1000);
 			feedTimer = setInterval(() => internalSentinel.refreshDueFeeds(), FEED_TICK_MS);
@@ -835,6 +840,34 @@ const internalSentinel = {
 	getAutobanSettings: (access) => internalAutoban.getSettings(access),
 	setAutobanSettings: (access, data) => internalAutoban.setSettings(access, data),
 
+	// ------------------------------------------------------------------ rule bundle
+
+	getBundle: (access) => internalBundle.getStatus(access),
+	setBundleSettings: (access, data) => internalBundle.setSettings(access, data),
+	checkBundle: (access) => internalBundle.checkNow(access),
+	uploadBundle: (access, data) => internalBundle.upload(access, data),
+	getTemplates: (access) => internalBundle.templates(access),
+
+	/**
+	 * Creates a security rule from a virtual-patch template: {template_id, action (log by
+	 * default), status_code, scope, host_ids, exempt_list_id}.
+	 */
+	createRuleFromTemplate: async (access, data) => {
+		await access.can("sentinel:update");
+		const tpl = internalBundle.active().templates.find((t) => t.id === data.template_id);
+		if (!tpl) {
+			throw new errs.ValidationError("unknown template");
+		}
+		const rule = templateRule(tpl, {
+			action: data.action || "log",
+			status_code: data.status_code || 403,
+			scope: data.scope || "all",
+			host_ids: data.host_ids || [],
+			exempt_list_id: Number(data.exempt_list_id) || 0,
+		});
+		return internalSentinel.createRule(access, rule);
+	},
+
 	// ------------------------------------------------------------------ status
 
 	status: async (access) => {
@@ -843,6 +876,7 @@ const internalSentinel = {
 			deploy: { ...lastDeploy },
 			geoip: { ...geoip.status(PATHS.geo), downloading: geoRunning, error: internalSentinel.geoError },
 			bans: { active: await internalAutoban.count(), sync: internalAutoban.syncStatus() },
+			bundle: { version: internalBundle.active().version, serial: internalBundle.active().serial },
 			under_attack: {
 				active: (await internalUnderAttack.list(access)).filter((h) => h.active).length,
 				sync: internalUnderAttack.syncStatus(),

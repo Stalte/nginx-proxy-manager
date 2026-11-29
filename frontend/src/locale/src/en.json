@@ -935,6 +935,78 @@
 	"sentinel.bans.show-ended": {
 		"defaultMessage": "Show {n, plural, one {# ended ban} other {# ended bans}}"
 	},
+	"sentinel.body": {
+		"defaultMessage": "Request body inspection"
+	},
+	"sentinel.body.block": {
+		"defaultMessage": "Block"
+	},
+	"sentinel.body.block.hint": {
+		"defaultMessage": "Requests whose body matches an exploit signature are refused, and so are bodies that cannot be fully inspected (compressed or malformed). Bodies larger than the limit pass without inspection."
+	},
+	"sentinel.body.log": {
+		"defaultMessage": "Log only"
+	},
+	"sentinel.body.log.hint": {
+		"defaultMessage": "Bodies are checked against the exploit signatures of the rule bundle and matches are written to the host's error log. Nothing is blocked: use this first to check for false positives."
+	},
+	"sentinel.body.max": {
+		"defaultMessage": "Largest body inspected (KiB)"
+	},
+	"sentinel.body.off": {
+		"defaultMessage": "Off"
+	},
+	"sentinel.body.off.hint": {
+		"defaultMessage": "Request bodies (form posts, JSON, uploads) are not inspected."
+	},
+	"sentinel.bundle.auto": {
+		"defaultMessage": "Check for updates daily"
+	},
+	"sentinel.bundle.check": {
+		"defaultMessage": "Check now"
+	},
+	"sentinel.bundle.checked": {
+		"defaultMessage": "Last checked {date}"
+	},
+	"sentinel.bundle.hint": {
+		"defaultMessage": "A new bundle is only installed when it is signed with the Corvus bundle key and is newer than the active one, so it cannot be forged or rolled back."
+	},
+	"sentinel.bundle.install": {
+		"defaultMessage": "Install"
+	},
+	"sentinel.bundle.installed": {
+		"defaultMessage": "Rule bundle {version} installed"
+	},
+	"sentinel.bundle.last-error": {
+		"defaultMessage": "Last update failed: {error}"
+	},
+	"sentinel.bundle.saved": {
+		"defaultMessage": "Update settings saved"
+	},
+	"sentinel.bundle.source.builtin": {
+		"defaultMessage": "Built in"
+	},
+	"sentinel.bundle.source.installed": {
+		"defaultMessage": "Updated"
+	},
+	"sentinel.bundle.summary": {
+		"defaultMessage": "Rule bundle {version}: {signatures} body signatures, {templates} virtual patches"
+	},
+	"sentinel.bundle.up-to-date": {
+		"defaultMessage": "The rule bundle is up to date"
+	},
+	"sentinel.bundle.updates": {
+		"defaultMessage": "Rule updates"
+	},
+	"sentinel.bundle.upload": {
+		"defaultMessage": "Install a bundle file"
+	},
+	"sentinel.bundle.url": {
+		"defaultMessage": "Update URL"
+	},
+	"sentinel.bundle.url.hint": {
+		"defaultMessage": "https:// address of a bundle.json; its signature is read from the same address with .sig added."
+	},
 	"sentinel.challenge.bind-ua": {
 		"defaultMessage": "Also tie the pass to the browser"
 	},
@@ -1150,6 +1222,66 @@
 	},
 	"sentinel.op.starts_with": {
 		"defaultMessage": "starts with"
+	},
+	"sentinel.patch": {
+		"defaultMessage": "Vulnerability"
+	},
+	"sentinel.patch.action": {
+		"defaultMessage": "When a request matches"
+	},
+	"sentinel.patch.action.hint": {
+		"defaultMessage": "Start with Log to check for false positives, then switch the rule to Block in the Security Rules tab."
+	},
+	"sentinel.patch.add": {
+		"defaultMessage": "Add rule"
+	},
+	"sentinel.patch.affects": {
+		"defaultMessage": "Affects"
+	},
+	"sentinel.patch.blocking": {
+		"defaultMessage": "Blocking"
+	},
+	"sentinel.patch.exempt": {
+		"defaultMessage": "Do not apply to clients in"
+	},
+	"sentinel.patch.exempt.hint": {
+		"defaultMessage": "For example the addresses of your own administrators, who may legitimately use the affected feature."
+	},
+	"sentinel.patch.exempt.none": {
+		"defaultMessage": "Everyone (no exceptions)"
+	},
+	"sentinel.patch.false-positives": {
+		"defaultMessage": "False positives:"
+	},
+	"sentinel.patch.hosts": {
+		"defaultMessage": "Apply to"
+	},
+	"sentinel.patch.logging": {
+		"defaultMessage": "Logging"
+	},
+	"sentinel.patch.severity": {
+		"defaultMessage": "Severity"
+	},
+	"sentinel.patch.severity.critical": {
+		"defaultMessage": "Critical"
+	},
+	"sentinel.patch.severity.high": {
+		"defaultMessage": "High"
+	},
+	"sentinel.patch.severity.low": {
+		"defaultMessage": "Low"
+	},
+	"sentinel.patch.severity.medium": {
+		"defaultMessage": "Medium"
+	},
+	"sentinel.patch.severity.unknown": {
+		"defaultMessage": "Unknown"
+	},
+	"sentinel.patches": {
+		"defaultMessage": "Virtual patches"
+	},
+	"sentinel.patches.hint": {
+		"defaultMessage": "Rules that block known attacks on popular apps until you can update them. Add only the ones for apps you run behind this proxy."
 	},
 	"sentinel.placeholder.http.header": {
 		"defaultMessage": "Header value"

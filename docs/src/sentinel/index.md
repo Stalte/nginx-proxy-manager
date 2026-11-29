@@ -5,11 +5,13 @@ outline: deep
 # Sentinel
 
 Sentinel is the security engine in front of your proxy hosts. It can block requests with
-security rules and IP or User-Agent lists, check that visitors are real browsers
-("under attack" mode), ban clients that misbehave and rate limit requests.
+security rules and IP or User-Agent lists, add virtual patches for known
+vulnerabilities, inspect request bodies for exploits, check that visitors are real
+browsers ("under attack" mode), ban clients that misbehave and rate limit requests.
 
-Everything is off until you turn it on. With no rules, no under attack mode, automatic
-bans off and no rate limits, Sentinel passes every request through unchanged.
+Everything is off until you turn it on. With no rules, no under attack mode, body
+inspection off, automatic bans off and no rate limits, Sentinel passes every request
+through unchanged.
 
 ## Protection settings of a host
 
@@ -19,6 +21,7 @@ Open **Sentinel > Under Attack Mode** and edit a host to set its protection:
   request rate or the share of blocked requests goes over a threshold).
 - **Only challenge page loads**: only browser page loads get the browser check. API
   calls, websockets, media streams and requests from apps pass without a challenge.
+- **Request body inspection**: *Off*, *Log only* or *Block* (see below).
 - **Never ban clients because of this host**: error responses and blocked requests on
   this host do not count towards automatic bans.
 
@@ -43,6 +46,7 @@ working. Review them and save.
 | Proxy host: Websockets Support | On (Plex uses websockets for live updates) |
 | Under attack mode | Automatic, or Off |
 | Only challenge page loads | **On** |
+| Request body inspection | Off |
 | Never ban clients because of this host | **On** |
 | Rate limit | None |
 
@@ -59,6 +63,8 @@ Why:
   automatic bans.
 - A rate limit is easy to hit when a client scrolls a large library and loads hundreds
   of posters, so none is recommended.
+- Plex request bodies are app traffic, not forms that attackers target, so body
+  inspection gains little there.
 
 ### Seerr
 
@@ -67,6 +73,7 @@ Why:
 | Proxy host: Websockets Support | On |
 | Under attack mode | Automatic |
 | Only challenge page loads | **On** |
+| Request body inspection | Log only, then Block once the log shows no false positives |
 | Never ban clients because of this host | Off (bans stop login and scanner abuse) |
 | Rate limit | Optional: 20 requests/s, burst 40, start with a dry run |
 
@@ -78,6 +85,36 @@ Why:
   client that keeps getting `401`, `403` or `404` responses is banned.
 - A rate limit protects the login and request APIs. Start it as a **dry run** and look
   at "would be refused" in the Rate limits tab for a few days before you enforce it.
+
+## Request body inspection
+
+Body inspection checks form posts and JSON request bodies against exploit signatures
+(prototype pollution, Log4Shell lookups, PHP and Java object injection, React Server
+Components attacks and more). Media streams and other requests without a body are not
+affected, and bodies larger than the host's limit (1 MiB by default) pass without
+inspection, so uploads keep working.
+
+- **Log only** writes each match to the host's error log (shown under the host's logs)
+  as `sentinel body inspection: <signature>:log`. Nothing is blocked.
+- **Block** refuses matching requests with `403`. It also refuses bodies it cannot
+  fully inspect, such as compressed request bodies, so run *Log only* for a while first.
+
+## Virtual patches
+
+**Sentinel > Virtual patches** lists rules for known vulnerabilities in popular apps
+(WordPress, Next.js, Drupal, Craft CMS, Magento, n8n, Vite and others). Add only the ones
+for apps you run behind the proxy. A patch is added as a normal security rule, in
+*Log only* mode by default. Switch it to *Block* in the Security Rules tab once you are
+sure it does not catch legitimate requests.
+
+### Rule updates
+
+The signatures and patches come in a rule bundle that ships with the image. A newer
+bundle can be installed from **Rule updates**, either from an `https://` URL (checked
+daily if you want; the signature is read from the same URL with `.sig` added) or by
+uploading `bundle.json` and `bundle.json.sig`. A bundle is only installed when it is
+signed with the Corvus bundle key and is newer than the active one, so it cannot be
+forged or rolled back.
 
 ## Automatic bans
 

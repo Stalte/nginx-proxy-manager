@@ -70,6 +70,22 @@ router
 	);
 
 /**
+ * POST /api/sentinel/rules/from-template
+ */
+router
+	.route("/rules/from-template")
+	.options((_, res) => {
+		res.sendStatus(204);
+	})
+	.all(jwtdecode())
+	.post(
+		handle(async (req, res) => {
+			const payload = await apiValidator(getValidationSchema("/sentinel/rules/from-template", "post"), req.body);
+			res.status(201).send(await internalSentinel.createRuleFromTemplate(res.locals.access, payload));
+		}),
+	);
+
+/**
  * PUT /api/sentinel/rules/order
  */
 router
@@ -387,6 +403,83 @@ router
 		handle(async (req, res) => {
 			const payload = await apiValidator(getValidationSchema("/sentinel/autoban", "put"), req.body);
 			res.status(200).send(await internalSentinel.setAutobanSettings(res.locals.access, payload));
+		}),
+	);
+
+/**
+ * GET /api/sentinel/templates
+ */
+router
+	.route("/templates")
+	.options((_, res) => {
+		res.sendStatus(204);
+	})
+	.all(jwtdecode())
+	.get(
+		handle(async (_req, res) => {
+			res.status(200).send(await internalSentinel.getTemplates(res.locals.access));
+		}),
+	);
+
+/**
+ * /api/sentinel/bundle
+ */
+router
+	.route("/bundle")
+	.options((_, res) => {
+		res.sendStatus(204);
+	})
+	.all(jwtdecode())
+	.get(
+		handle(async (_req, res) => {
+			res.status(200).send(await internalSentinel.getBundle(res.locals.access));
+		}),
+	)
+	.put(
+		handle(async (req, res) => {
+			const payload = await apiValidator(getValidationSchema("/sentinel/bundle", "put"), req.body);
+			res.status(200).send(await internalSentinel.setBundleSettings(res.locals.access, payload));
+		}),
+	);
+
+/**
+ * POST /api/sentinel/bundle/check
+ */
+router
+	.route("/bundle/check")
+	.options((_, res) => {
+		res.sendStatus(204);
+	})
+	.all(jwtdecode())
+	.post(
+		handle(async (_req, res) => {
+			res.status(200).send(await internalSentinel.checkBundle(res.locals.access));
+		}),
+	);
+
+/**
+ * POST /api/sentinel/bundle/upload
+ */
+router
+	.route("/bundle/upload")
+	.options((_, res) => {
+		res.sendStatus(204);
+	})
+	.all(jwtdecode())
+	.post(
+		handle(async (req, res) => {
+			const bundle = req.files?.bundle;
+			const signature = req.files?.signature;
+			if (!bundle?.data || !signature?.data) {
+				res.status(400).send({ error: { code: 400, message: "Upload bundle.json and bundle.json.sig" } });
+				return;
+			}
+			res.status(200).send(
+				await internalSentinel.uploadBundle(res.locals.access, {
+					bundle: bundle.data,
+					signature: signature.data.toString("utf8"),
+				}),
+			);
 		}),
 	);
 

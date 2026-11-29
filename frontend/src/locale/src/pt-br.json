@@ -935,6 +935,78 @@
 	"sentinel.bans.show-ended": {
 		"defaultMessage": "Mostrar {n, plural, one {# banimento encerrado} other {# banimentos encerrados}}"
 	},
+	"sentinel.body": {
+		"defaultMessage": "Inspeção do corpo da requisição"
+	},
+	"sentinel.body.block": {
+		"defaultMessage": "Bloquear"
+	},
+	"sentinel.body.block.hint": {
+		"defaultMessage": "Requisições cujo corpo corresponde a uma assinatura de exploit são recusadas, assim como corpos que não podem ser inspecionados por completo (comprimidos ou malformados). Corpos maiores que o limite passam sem inspeção."
+	},
+	"sentinel.body.log": {
+		"defaultMessage": "Somente registrar"
+	},
+	"sentinel.body.log.hint": {
+		"defaultMessage": "O corpo é comparado com as assinaturas de exploits do pacote de regras e as ocorrências vão para o log de erros do host. Nada é bloqueado: use isto primeiro para verificar falsos positivos."
+	},
+	"sentinel.body.max": {
+		"defaultMessage": "Maior corpo inspecionado (KiB)"
+	},
+	"sentinel.body.off": {
+		"defaultMessage": "Desligado"
+	},
+	"sentinel.body.off.hint": {
+		"defaultMessage": "O corpo das requisições (formulários, JSON, uploads) não é inspecionado."
+	},
+	"sentinel.bundle.auto": {
+		"defaultMessage": "Verificar atualizações diariamente"
+	},
+	"sentinel.bundle.check": {
+		"defaultMessage": "Verificar agora"
+	},
+	"sentinel.bundle.checked": {
+		"defaultMessage": "Última verificação {date}"
+	},
+	"sentinel.bundle.hint": {
+		"defaultMessage": "Um novo pacote só é instalado quando está assinado com a chave de pacotes do Corvus e é mais novo que o ativo, então não pode ser falsificado nem revertido."
+	},
+	"sentinel.bundle.install": {
+		"defaultMessage": "Instalar"
+	},
+	"sentinel.bundle.installed": {
+		"defaultMessage": "Pacote de regras {version} instalado"
+	},
+	"sentinel.bundle.last-error": {
+		"defaultMessage": "A última atualização falhou: {error}"
+	},
+	"sentinel.bundle.saved": {
+		"defaultMessage": "Configurações de atualização salvas"
+	},
+	"sentinel.bundle.source.builtin": {
+		"defaultMessage": "Integrado"
+	},
+	"sentinel.bundle.source.installed": {
+		"defaultMessage": "Atualizado"
+	},
+	"sentinel.bundle.summary": {
+		"defaultMessage": "Pacote de regras {version}: {signatures} assinaturas de corpo, {templates} patches virtuais"
+	},
+	"sentinel.bundle.up-to-date": {
+		"defaultMessage": "O pacote de regras está atualizado"
+	},
+	"sentinel.bundle.updates": {
+		"defaultMessage": "Atualizações de regras"
+	},
+	"sentinel.bundle.upload": {
+		"defaultMessage": "Instalar um arquivo de pacote"
+	},
+	"sentinel.bundle.url": {
+		"defaultMessage": "URL de atualização"
+	},
+	"sentinel.bundle.url.hint": {
+		"defaultMessage": "Endereço https:// de um bundle.json; a assinatura é lida do mesmo endereço com .sig no final."
+	},
 	"sentinel.challenge.bind-ua": {
 		"defaultMessage": "Vincular o passe também ao navegador"
 	},
@@ -1150,6 +1222,66 @@
 	},
 	"sentinel.op.starts_with": {
 		"defaultMessage": "começa com"
+	},
+	"sentinel.patch": {
+		"defaultMessage": "Vulnerabilidade"
+	},
+	"sentinel.patch.action": {
+		"defaultMessage": "Quando uma requisição corresponder"
+	},
+	"sentinel.patch.action.hint": {
+		"defaultMessage": "Comece com Registrar para verificar falsos positivos e depois mude a regra para Bloquear na aba Regras de segurança."
+	},
+	"sentinel.patch.add": {
+		"defaultMessage": "Adicionar regra"
+	},
+	"sentinel.patch.affects": {
+		"defaultMessage": "Afeta"
+	},
+	"sentinel.patch.blocking": {
+		"defaultMessage": "Bloqueando"
+	},
+	"sentinel.patch.exempt": {
+		"defaultMessage": "Não aplicar a clientes em"
+	},
+	"sentinel.patch.exempt.hint": {
+		"defaultMessage": "Por exemplo, os endereços dos seus próprios administradores, que podem usar legitimamente o recurso afetado."
+	},
+	"sentinel.patch.exempt.none": {
+		"defaultMessage": "Todos (sem exceções)"
+	},
+	"sentinel.patch.false-positives": {
+		"defaultMessage": "Falsos positivos:"
+	},
+	"sentinel.patch.hosts": {
+		"defaultMessage": "Aplicar a"
+	},
+	"sentinel.patch.logging": {
+		"defaultMessage": "Registrando"
+	},
+	"sentinel.patch.severity": {
+		"defaultMessage": "Gravidade"
+	},
+	"sentinel.patch.severity.critical": {
+		"defaultMessage": "Crítica"
+	},
+	"sentinel.patch.severity.high": {
+		"defaultMessage": "Alta"
+	},
+	"sentinel.patch.severity.low": {
+		"defaultMessage": "Baixa"
+	},
+	"sentinel.patch.severity.medium": {
+		"defaultMessage": "Média"
+	},
+	"sentinel.patch.severity.unknown": {
+		"defaultMessage": "Desconhecida"
+	},
+	"sentinel.patches": {
+		"defaultMessage": "Patches virtuais"
+	},
+	"sentinel.patches.hint": {
+		"defaultMessage": "Regras que bloqueiam ataques conhecidos a apps populares até você conseguir atualizá-los. Adicione só as dos apps que você roda atrás deste proxy."
 	},
 	"sentinel.placeholder.http.header": {
 		"defaultMessage": "Valor do cabeçalho"

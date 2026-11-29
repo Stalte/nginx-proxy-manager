@@ -935,6 +935,78 @@
 	"sentinel.bans.show-ended": {
 		"defaultMessage": "Näita {n, plural, one {# lõppenud keeldu} other {# lõppenud keeldu}}"
 	},
+	"sentinel.body": {
+		"defaultMessage": "Päringu sisu kontroll"
+	},
+	"sentinel.body.block": {
+		"defaultMessage": "Blokeeri"
+	},
+	"sentinel.body.block.hint": {
+		"defaultMessage": "Päringud, mille sisu vastab rünnakusignatuurile, lükatakse tagasi, samuti sisu, mida ei saa täielikult kontrollida (tihendatud või vigane). Piirist suurem sisu pääseb kontrollita."
+	},
+	"sentinel.body.log": {
+		"defaultMessage": "Ainult logi"
+	},
+	"sentinel.body.log.hint": {
+		"defaultMessage": "Sisu võrreldakse reeglikogumi rünnakusignatuuridega ja vasted kirjutatakse hosti vealogisse. Midagi ei blokeerita: kasuta seda esmalt valepositiivsete kontrollimiseks."
+	},
+	"sentinel.body.max": {
+		"defaultMessage": "Suurim kontrollitav sisu (KiB)"
+	},
+	"sentinel.body.off": {
+		"defaultMessage": "Väljas"
+	},
+	"sentinel.body.off.hint": {
+		"defaultMessage": "Päringute sisu (vormid, JSON, üleslaadimised) ei kontrollita."
+	},
+	"sentinel.bundle.auto": {
+		"defaultMessage": "Kontrolli uuendusi iga päev"
+	},
+	"sentinel.bundle.check": {
+		"defaultMessage": "Kontrolli kohe"
+	},
+	"sentinel.bundle.checked": {
+		"defaultMessage": "Viimati kontrollitud {date}"
+	},
+	"sentinel.bundle.hint": {
+		"defaultMessage": "Uus kogum paigaldatakse ainult siis, kui see on allkirjastatud Corvuse kogumi võtmega ja on aktiivsest uuem, nii et seda ei saa võltsida ega tagasi pöörata."
+	},
+	"sentinel.bundle.install": {
+		"defaultMessage": "Paigalda"
+	},
+	"sentinel.bundle.installed": {
+		"defaultMessage": "Reeglikogum {version} paigaldatud"
+	},
+	"sentinel.bundle.last-error": {
+		"defaultMessage": "Viimane uuendus ebaõnnestus: {error}"
+	},
+	"sentinel.bundle.saved": {
+		"defaultMessage": "Uuendamise seaded salvestatud"
+	},
+	"sentinel.bundle.source.builtin": {
+		"defaultMessage": "Sisseehitatud"
+	},
+	"sentinel.bundle.source.installed": {
+		"defaultMessage": "Uuendatud"
+	},
+	"sentinel.bundle.summary": {
+		"defaultMessage": "Reeglikogum {version}: {signatures} sisusignatuuri, {templates} virtuaalset paika"
+	},
+	"sentinel.bundle.up-to-date": {
+		"defaultMessage": "Reeglikogum on ajakohane"
+	},
+	"sentinel.bundle.updates": {
+		"defaultMessage": "Reeglite uuendused"
+	},
+	"sentinel.bundle.upload": {
+		"defaultMessage": "Paigalda kogumifail"
+	},
+	"sentinel.bundle.url": {
+		"defaultMessage": "Uuenduste URL"
+	},
+	"sentinel.bundle.url.hint": {
+		"defaultMessage": "bundle.json faili https:// aadress; selle allkiri loetakse samalt aadressilt, millele on lisatud .sig."
+	},
 	"sentinel.challenge.bind-ua": {
 		"defaultMessage": "Seo pääs ka brauseriga"
 	},
@@ -1150,6 +1222,66 @@
 	},
 	"sentinel.op.starts_with": {
 		"defaultMessage": "algab"
+	},
+	"sentinel.patch": {
+		"defaultMessage": "Haavatavus"
+	},
+	"sentinel.patch.action": {
+		"defaultMessage": "Kui päring vastab"
+	},
+	"sentinel.patch.action.hint": {
+		"defaultMessage": "Alusta logimisega, et kontrollida valepositiivseid, seejärel lülita reegel vahekaardil Turvareeglid blokeerimisele."
+	},
+	"sentinel.patch.add": {
+		"defaultMessage": "Lisa reegel"
+	},
+	"sentinel.patch.affects": {
+		"defaultMessage": "Mõjutab"
+	},
+	"sentinel.patch.blocking": {
+		"defaultMessage": "Blokeerib"
+	},
+	"sentinel.patch.exempt": {
+		"defaultMessage": "Ära rakenda klientidele loendis"
+	},
+	"sentinel.patch.exempt.hint": {
+		"defaultMessage": "Näiteks sinu enda administraatorite aadressid, kes võivad mõjutatud funktsiooni õiguspäraselt kasutada."
+	},
+	"sentinel.patch.exempt.none": {
+		"defaultMessage": "Kõik (eranditeta)"
+	},
+	"sentinel.patch.false-positives": {
+		"defaultMessage": "Valepositiivsed:"
+	},
+	"sentinel.patch.hosts": {
+		"defaultMessage": "Rakenda"
+	},
+	"sentinel.patch.logging": {
+		"defaultMessage": "Logib"
+	},
+	"sentinel.patch.severity": {
+		"defaultMessage": "Tõsidus"
+	},
+	"sentinel.patch.severity.critical": {
+		"defaultMessage": "Kriitiline"
+	},
+	"sentinel.patch.severity.high": {
+		"defaultMessage": "Kõrge"
+	},
+	"sentinel.patch.severity.low": {
+		"defaultMessage": "Madal"
+	},
+	"sentinel.patch.severity.medium": {
+		"defaultMessage": "Keskmine"
+	},
+	"sentinel.patch.severity.unknown": {
+		"defaultMessage": "Teadmata"
+	},
+	"sentinel.patches": {
+		"defaultMessage": "Virtuaalsed paigad"
+	},
+	"sentinel.patches.hint": {
+		"defaultMessage": "Reeglid, mis blokeerivad teadaolevaid rünnakuid populaarsete rakenduste vastu, kuni saad neid uuendada. Lisa ainult need, mis puudutavad selle puhverserveri taga töötavaid rakendusi."
 	},
 	"sentinel.placeholder.http.header": {
 		"defaultMessage": "Päise väärtus"

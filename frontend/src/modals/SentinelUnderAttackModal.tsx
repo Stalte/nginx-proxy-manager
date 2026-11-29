@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import {
+	type SentinelBodyMode,
 	type SentinelUnderAttackConfig,
 	type SentinelUnderAttackHost,
 	type SentinelUnderAttackMode,
@@ -15,6 +16,7 @@ import { showObjectSuccess } from "src/notifications";
 import { SentinelChallengeFields } from "./SentinelChallengeFields";
 
 const MODES: SentinelUnderAttackMode[] = ["off", "auto", "on"];
+const BODY_MODES: SentinelBodyMode[] = ["off", "log", "block"];
 
 // Presets for apps whose own clients (TV, mobile and desktop apps, API calls) cannot solve
 // a browser challenge: only page loads are challenged, and Plex is left out of automatic
@@ -23,11 +25,13 @@ const PRESETS = {
 	plex: {
 		mode: "auto" as SentinelUnderAttackMode,
 		noAutoban: true,
+		body: "off" as SentinelBodyMode,
 		config: { mode: "js", pages: true, rps: 500, blockedPct: 50, windowS: 60, durationS: 900 },
 	},
 	seerr: {
 		mode: "auto" as SentinelUnderAttackMode,
 		noAutoban: false,
+		body: "log" as SentinelBodyMode,
 		config: { mode: "js", pages: true, rps: 100, blockedPct: 50, windowS: 30, durationS: 900 },
 	},
 } as const;
@@ -47,11 +51,14 @@ const SentinelUnderAttackModal = EasyModal.create(({ host, visible, remove }: Pr
 	const [mode, setMode] = useState<SentinelUnderAttackMode>(host.underAttack);
 	const [config, setConfig] = useState<SentinelUnderAttackConfig>(host.config);
 	const [noAutoban, setNoAutoban] = useState(host.noAutoban);
+	const [body, setBody] = useState<SentinelBodyMode>(host.body || "off");
+	const [bodyMaxKb, setBodyMaxKb] = useState(host.bodyMaxKb || 1024);
 	const set = (p: Partial<SentinelUnderAttackConfig>) => setConfig((c) => ({ ...c, ...p }));
 	const applyPreset = (name: keyof typeof PRESETS) => {
 		const p = PRESETS[name];
 		setMode(p.mode);
 		setNoAutoban(p.noAutoban);
+		setBody(p.body);
 		set(p.config);
 	};
 
@@ -61,7 +68,7 @@ const SentinelUnderAttackModal = EasyModal.create(({ host, visible, remove }: Pr
 		setIsSubmitting(true);
 		setErrorMsg(null);
 		try {
-			await saveSentinelUnderAttack(host.proxyHostId, mode, config, noAutoban);
+			await saveSentinelUnderAttack(host.proxyHostId, mode, config, { noAutoban, body, bodyMaxKb });
 			showObjectSuccess("sentinel.under-attack", "saved");
 			remove();
 		} catch (err: any) {
@@ -157,6 +164,49 @@ const SentinelUnderAttackModal = EasyModal.create(({ host, visible, remove }: Pr
 					</div>
 					<div className="form-hint">
 						<T id="sentinel.under-attack.thresholds.hint" />
+					</div>
+					<h4 className="mt-4">
+						<T id="sentinel.body" />
+					</h4>
+					<div className="row">
+						<div className="col-md-8 mb-2">
+							<div className="form-selectgroup">
+								{BODY_MODES.map((m) => (
+									<label key={m} className="form-selectgroup-item">
+										<input
+											type="radio"
+											name="body-mode"
+											value={m}
+											className="form-selectgroup-input"
+											checked={body === m}
+											onChange={() => setBody(m)}
+										/>
+										<span className="form-selectgroup-label">
+											<T id={`sentinel.body.${m}`} />
+										</span>
+									</label>
+								))}
+							</div>
+						</div>
+						<div className="col-md-4 mb-2">
+							<label htmlFor="body-max" className="form-label">
+								<T id="sentinel.body.max" />
+							</label>
+							<input
+								id="body-max"
+								type="number"
+								className="form-control"
+								min={16}
+								max={8192}
+								required
+								disabled={body === "off"}
+								value={bodyMaxKb}
+								onChange={(e) => setBodyMaxKb(Number(e.target.value))}
+							/>
+						</div>
+					</div>
+					<div className="form-hint">
+						<T id={`sentinel.body.${body}.hint`} />
 					</div>
 					<h4 className="mt-4">
 						<T id="sentinel.bans" />

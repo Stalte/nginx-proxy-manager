@@ -1,0 +1,66 @@
+{
+	"type": "object",
+	"description": "Active rule bundle (body signatures and virtual patch templates)",
+	"additionalProperties": false,
+	"required": [
+		"serial",
+		"version",
+		"published",
+		"source",
+		"signatures",
+		"templates",
+		"installed_at",
+		"checked_at",
+		"error",
+		"settings"
+	],
+	"properties": {
+		"serial": {
+			"type": "integer",
+			"example": 2026110301
+		},
+		"version": {
+			"type": "string",
+			"example": "2026.11.03-1"
+		},
+		"published": {
+			"type": [
+				"string",
+				"null"
+			]
+		},
+		"source": {
+			"type": "string",
+			"enum": [
+				"builtin",
+				"installed"
+			]
+		},
+		"signatures": {
+			"type": "integer",
+			"example": 8
+		},
+		"templates": {
+			"type": "integer",
+			"example": 12
+		},
+		"installed_at": {
+			"type": [
+				"string",
+				"null"
+			]
+		},
+		"checked_at": {
+			"type": [
+				"string",
+				"null"
+			]
+		},
+		"error": {
+			"type": "string"
+		},
+		"settings": {
+			"$ref": "./sentinel-bundle-settings.json"
+		}
+	}
+}

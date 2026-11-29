@@ -1,0 +1,93 @@
+{
+	"operationId": "createSentinelRuleFromTemplate",
+	"summary": "Create a security rule from a virtual patch template",
+	"tags": [
+		"sentinel"
+	],
+	"security": [
+		{
+			"bearerAuth": [
+				"admin"
+			]
+		}
+	],
+	"requestBody": {
+		"description": "Payload",
+		"required": true,
+		"content": {
+			"application/json": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": [
+						"template_id"
+					],
+					"properties": {
+						"template_id": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 64,
+							"example": "wp2shell"
+						},
+						"action": {
+							"type": "string",
+							"enum": [
+								"log",
+								"block"
+							],
+							"description": "log (default) or block",
+							"example": "log"
+						},
+						"status_code": {
+							"type": "integer",
+							"enum": [
+								401,
+								403,
+								404,
+								410,
+								429,
+								444
+							],
+							"example": 403
+						},
+						"scope": {
+							"type": "string",
+							"enum": [
+								"all",
+								"hosts"
+							],
+							"example": "all"
+						},
+						"host_ids": {
+							"type": "array",
+							"maxItems": 10000,
+							"items": {
+								"type": "integer",
+								"minimum": 1
+							},
+							"example": []
+						},
+						"exempt_list_id": {
+							"type": "integer",
+							"minimum": 0,
+							"description": "IP list the patch does not apply to (0: none)",
+							"example": 0
+						}
+					}
+				}
+			}
+		}
+	},
+	"responses": {
+		"201": {
+			"description": "201 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../../../components/sentinel-rule-object.json"
+					}
+				}
+			}
+		}
+	}
+}
