@@ -935,6 +935,78 @@
 	"sentinel.bans.show-ended": {
 		"defaultMessage": "Hiện {n, plural, other {# lệnh cấm đã kết thúc}}"
 	},
+	"sentinel.body": {
+		"defaultMessage": "Kiểm tra nội dung yêu cầu"
+	},
+	"sentinel.body.block": {
+		"defaultMessage": "Chặn"
+	},
+	"sentinel.body.block.hint": {
+		"defaultMessage": "Yêu cầu có nội dung khớp chữ ký tấn công sẽ bị từ chối, cũng như nội dung không thể kiểm tra đầy đủ (nén hoặc sai định dạng). Nội dung lớn hơn giới hạn sẽ đi qua mà không bị kiểm tra."
+	},
+	"sentinel.body.log": {
+		"defaultMessage": "Chỉ ghi nhật ký"
+	},
+	"sentinel.body.log.hint": {
+		"defaultMessage": "Nội dung được so với các chữ ký tấn công trong gói quy tắc và kết quả khớp được ghi vào nhật ký lỗi của máy chủ. Không chặn gì: hãy dùng chế độ này trước để kiểm tra cảnh báo nhầm."
+	},
+	"sentinel.body.max": {
+		"defaultMessage": "Nội dung lớn nhất được kiểm tra (KiB)"
+	},
+	"sentinel.body.off": {
+		"defaultMessage": "Tắt"
+	},
+	"sentinel.body.off.hint": {
+		"defaultMessage": "Nội dung yêu cầu (biểu mẫu, JSON, tải lên) không được kiểm tra."
+	},
+	"sentinel.bundle.auto": {
+		"defaultMessage": "Kiểm tra cập nhật hằng ngày"
+	},
+	"sentinel.bundle.check": {
+		"defaultMessage": "Kiểm tra ngay"
+	},
+	"sentinel.bundle.checked": {
+		"defaultMessage": "Kiểm tra lần cuối {date}"
+	},
+	"sentinel.bundle.hint": {
+		"defaultMessage": "Gói mới chỉ được cài khi được ký bằng khóa gói của Corvus và mới hơn gói đang dùng, nên không thể bị giả mạo hoặc hạ cấp."
+	},
+	"sentinel.bundle.install": {
+		"defaultMessage": "Cài đặt"
+	},
+	"sentinel.bundle.installed": {
+		"defaultMessage": "Đã cài gói quy tắc {version}"
+	},
+	"sentinel.bundle.last-error": {
+		"defaultMessage": "Lần cập nhật cuối thất bại: {error}"
+	},
+	"sentinel.bundle.saved": {
+		"defaultMessage": "Đã lưu cài đặt cập nhật"
+	},
+	"sentinel.bundle.source.builtin": {
+		"defaultMessage": "Tích hợp sẵn"
+	},
+	"sentinel.bundle.source.installed": {
+		"defaultMessage": "Đã cập nhật"
+	},
+	"sentinel.bundle.summary": {
+		"defaultMessage": "Gói quy tắc {version}: {signatures} chữ ký nội dung, {templates} bản vá ảo"
+	},
+	"sentinel.bundle.up-to-date": {
+		"defaultMessage": "Gói quy tắc đã là mới nhất"
+	},
+	"sentinel.bundle.updates": {
+		"defaultMessage": "Cập nhật quy tắc"
+	},
+	"sentinel.bundle.upload": {
+		"defaultMessage": "Cài từ tệp gói"
+	},
+	"sentinel.bundle.url": {
+		"defaultMessage": "URL cập nhật"
+	},
+	"sentinel.bundle.url.hint": {
+		"defaultMessage": "Địa chỉ https:// của tệp bundle.json; chữ ký được đọc từ cùng địa chỉ có thêm .sig."
+	},
 	"sentinel.challenge.bind-ua": {
 		"defaultMessage": "Gắn thêm thẻ vượt qua với trình duyệt"
 	},
@@ -1150,6 +1222,66 @@
 	},
 	"sentinel.op.starts_with": {
 		"defaultMessage": "bắt đầu bằng"
+	},
+	"sentinel.patch": {
+		"defaultMessage": "Lỗ hổng"
+	},
+	"sentinel.patch.action": {
+		"defaultMessage": "Khi yêu cầu khớp"
+	},
+	"sentinel.patch.action.hint": {
+		"defaultMessage": "Hãy bắt đầu bằng Ghi nhật ký để kiểm tra cảnh báo nhầm, sau đó chuyển quy tắc sang Chặn trong thẻ Quy tắc bảo mật."
+	},
+	"sentinel.patch.add": {
+		"defaultMessage": "Thêm quy tắc"
+	},
+	"sentinel.patch.affects": {
+		"defaultMessage": "Ảnh hưởng"
+	},
+	"sentinel.patch.blocking": {
+		"defaultMessage": "Đang chặn"
+	},
+	"sentinel.patch.exempt": {
+		"defaultMessage": "Không áp dụng cho máy khách trong"
+	},
+	"sentinel.patch.exempt.hint": {
+		"defaultMessage": "Ví dụ địa chỉ của chính quản trị viên của bạn, những người có thể dùng tính năng bị ảnh hưởng một cách hợp lệ."
+	},
+	"sentinel.patch.exempt.none": {
+		"defaultMessage": "Mọi người (không ngoại lệ)"
+	},
+	"sentinel.patch.false-positives": {
+		"defaultMessage": "Cảnh báo nhầm:"
+	},
+	"sentinel.patch.hosts": {
+		"defaultMessage": "Áp dụng cho"
+	},
+	"sentinel.patch.logging": {
+		"defaultMessage": "Đang ghi nhật ký"
+	},
+	"sentinel.patch.severity": {
+		"defaultMessage": "Mức độ"
+	},
+	"sentinel.patch.severity.critical": {
+		"defaultMessage": "Nghiêm trọng"
+	},
+	"sentinel.patch.severity.high": {
+		"defaultMessage": "Cao"
+	},
+	"sentinel.patch.severity.low": {
+		"defaultMessage": "Thấp"
+	},
+	"sentinel.patch.severity.medium": {
+		"defaultMessage": "Trung bình"
+	},
+	"sentinel.patch.severity.unknown": {
+		"defaultMessage": "Không rõ"
+	},
+	"sentinel.patches": {
+		"defaultMessage": "Bản vá ảo"
+	},
+	"sentinel.patches.hint": {
+		"defaultMessage": "Các quy tắc chặn tấn công đã biết nhắm vào ứng dụng phổ biến cho đến khi bạn cập nhật chúng. Chỉ thêm những quy tắc cho ứng dụng bạn chạy sau proxy này."
 	},
 	"sentinel.placeholder.http.header": {
 		"defaultMessage": "Giá trị tiêu đề"

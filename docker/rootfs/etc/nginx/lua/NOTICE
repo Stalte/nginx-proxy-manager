@@ -19,8 +19,13 @@ Changes in this copy:
 - corvus/rules.lua: challenges and the "under attack" mode can be limited to page
   loads (so app, API and websocket clients are not challenged), and the automatic-ban
   counters run in the log phase per proxy host, which can be left out of them.
+- corvus/hostlog.lua also writes body inspection detections to the host's error log.
 - The backend code that writes their configuration (backend/lib/sentinel/) is a
   JavaScript port of parts of the Corvus control plane (Go), under the same license.
+- backend/lib/sentinel/bundle-default.json is the Corvus default rule bundle (body
+  signatures and virtual patch templates). The description of the
+  "nextjs-middleware-bypass" template was changed, because this proxy does not strip
+  the header itself.
 
 Country lookups can use IP-to-country data from DB-IP (https://db-ip.com), licensed
 under the Creative Commons Attribution 4.0 International License

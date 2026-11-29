@@ -11,6 +11,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { buildRequest, underAttackText } from "../lib/sentinel/alerts.js";
 import * as autoban from "../lib/sentinel/autoban.js";
+import * as bundle from "../lib/sentinel/bundle.js";
 import { compile } from "../lib/sentinel/compile.js";
 import { parse as parseFeed } from "../lib/sentinel/feeds.js";
 import { CSVParser, encode as encodeGeo, lookup as geoLookup } from "../lib/sentinel/geoip.js";
@@ -22,6 +23,7 @@ import {
 	feedURL,
 	securityRule,
 	alerts as validateAlerts,
+	bodyInspection as validateBody,
 	list as validateList,
 	underAttack as validateUnderAttack,
 } from "../lib/sentinel/validate.js";
@@ -683,5 +685,100 @@ describe("rate limits", () => {
 		assert.match(host, /limit_req_dry_run on;/);
 		assert.match(host, /limit_conn corvus_cl4 20;/);
 		assert.match(host, /limit_conn_dry_run on;/);
+	});
+});
+
+describe("rule bundle", () => {
+	const signer = () => {
+		const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
+		const pub = publicKey.export({ format: "der", type: "spki" }).subarray(-32).toString("base64");
+		const sign = (data) => crypto.sign(null, Buffer.from(data), privateKey).toString("base64");
+		return { pub, sign };
+	};
+
+	it("ships a valid default bundle", () => {
+		const b = bundle.defaultBundle();
+		assert.ok(b.serial > 0);
+		assert.ok(b.signatures.length >= 8);
+		assert.ok(b.templates.length >= 10);
+	});
+
+	it("accepts only bundles signed with the bundle key", () => {
+		const { pub, sign } = signer();
+		const data = JSON.stringify({ ...bundle.defaultBundle(), serial: 99, version: "test" });
+		bundle.verify(data, sign(data), pub);
+		assert.throws(() => bundle.verify(`${data} `, sign(data), pub), /not valid/);
+		assert.throws(() => bundle.verify(data, sign(data)), /not valid/);
+		assert.throws(() => bundle.verify(data, "", pub), /not valid/);
+		assert.throws(() => bundle.verify(data, "not base64!", pub), /not valid/);
+	});
+
+	it("rejects malformed bundles", () => {
+		const ok = { serial: 2, version: "v", signatures: [], templates: [] };
+		assert.equal(bundle.parse(JSON.stringify(ok)).serial, 2);
+		assert.throws(() => bundle.parse("{"), /invalid bundle/);
+		assert.throws(() => bundle.parse(JSON.stringify({ ...ok, serial: 0 })), /serial/);
+		assert.throws(() => bundle.parse(JSON.stringify({ ...ok, extra: 1 })), /unknown field/);
+		const sig = { id: "a", pattern: "x", options: "jo" };
+		assert.throws(() => bundle.parse(JSON.stringify({ ...ok, signatures: [sig, sig] })), /invalid signature/);
+		assert.throws(
+			() => bundle.parse(JSON.stringify({ ...ok, signatures: [{ ...sig, options: "e" }] })),
+			/invalid signature/,
+		);
+		assert.throws(
+			() => bundle.parse(JSON.stringify({ ...ok, templates: [{ id: "t", title: {}, groups: [[]] }] })),
+			/invalid template/,
+		);
+	});
+
+	it("turns every template into a valid security rule", () => {
+		for (const t of bundle.defaultBundle().templates) {
+			for (const exempt of [0, 7]) {
+				const r = bundle.templateRule(t, { action: "block", exempt_list_id: exempt });
+				const clean = securityRule(r, (id) => (id === 7 ? "ip" : ""));
+				assert.ok(clean.expression.groups.length, t.id);
+				const refs = JSON.stringify(clean.expression);
+				assert.equal(refs.includes("{exempt}"), false, t.id);
+				assert.equal(refs.includes("(?i)"), false, t.id);
+				if (bundle.needsExempt(t)) {
+					assert.equal(refs.includes("list:7"), exempt === 7, t.id);
+				}
+			}
+		}
+		const t = bundle.defaultBundle().templates.find((x) => x.cves?.length);
+		assert.ok(bundle.templateRule(t, {}).name.startsWith(`[${t.cves[0]}] `));
+		assert.equal(bundle.templateRule(t, {}).action, "log");
+	});
+
+	it("validates body inspection settings", () => {
+		assert.deepEqual(validateBody({}), { body: "off", body_max_kb: 1024 });
+		assert.deepEqual(validateBody({ body: "block", body_max_kb: 64 }), { body: "block", body_max_kb: 64 });
+		assert.throws(() => validateBody({ body: "on" }));
+		assert.throws(() => validateBody({ body_max_kb: 8 }));
+	});
+
+	it("sends body signatures only when a host inspects bodies", () => {
+		const input = {
+			rules: [],
+			lists: [],
+			proxyHosts: [
+				{ id: 1, enabled: true },
+				{ id: 2, enabled: true },
+			],
+			redirectionHosts: [],
+			bodySignatures: [{ id: "x", pattern: "y" }],
+		};
+		const paths = { lists: tmpDir(), geo: "", blockPage: "" };
+		const off = compile(input, paths).config;
+		assert.equal(off.body_signatures, undefined);
+		assert.equal(off.hosts["1"].body, "off");
+		const on = compile(
+			{ ...input, hostSettings: [{ proxy_host_id: 2, body: "log", body_max_kb: 64 }] },
+			paths,
+		).config;
+		assert.deepEqual(on.body_signatures, [{ id: "x", pattern: "y", options: "" }]);
+		assert.equal(on.hosts["2"].body, "log");
+		assert.equal(on.hosts["2"].body_max, 65536);
+		assert.equal(on.hosts["1"].body, "off");
 	});
 });

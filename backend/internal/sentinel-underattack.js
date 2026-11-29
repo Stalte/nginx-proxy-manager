@@ -94,6 +94,15 @@ const record = (transitions) => {
 
 const firstDomain = (h) => (Array.isArray(h.domain_names) && h.domain_names[0]) || `#${h.id}`;
 
+// body inspection settings of a stored host row (invalid values read as off)
+const bodyOf = (row) => {
+	try {
+		return validate.bodyInspection(row || {});
+	} catch {
+		return validate.bodyInspection({});
+	}
+};
+
 const internalUnderAttack = {
 	/**
 	 * Enabled proxy hosts in auto mode, with normalised settings.
@@ -233,6 +242,7 @@ const internalUnderAttack = {
 				until: auto ? new Date(a.until).toISOString() : null,
 				reason: auto ? a.reason : "",
 				no_autoban: !!row?.no_autoban,
+				...bodyOf(row),
 				rate_limit: limitOf.get(Number(h.id)) || null,
 			};
 		});
@@ -251,7 +261,11 @@ const internalUnderAttack = {
 		}
 		let clean;
 		try {
-			clean = { ...validate.underAttack(data), no_autoban: data.no_autoban === true };
+			clean = {
+				...validate.underAttack(data),
+				no_autoban: data.no_autoban === true,
+				...validate.bodyInspection(data),
+			};
 		} catch (err) {
 			throw toValidationError(err);
 		}
@@ -270,6 +284,8 @@ const internalUnderAttack = {
 						under_attack: before.under_attack,
 						config: before.config,
 						no_autoban: before.no_autoban,
+						body: before.body,
+						body_max_kb: before.body_max_kb,
 					});
 				} else {
 					await hostModel.query().where("proxy_host_id", hostId).delete();

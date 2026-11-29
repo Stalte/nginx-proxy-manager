@@ -1,0 +1,37 @@
+{
+	"operationId": "updateSentinelBundle",
+	"summary": "Update the rule bundle update settings",
+	"tags": [
+		"sentinel"
+	],
+	"security": [
+		{
+			"bearerAuth": [
+				"admin"
+			]
+		}
+	],
+	"requestBody": {
+		"description": "Payload",
+		"required": true,
+		"content": {
+			"application/json": {
+				"schema": {
+					"$ref": "../../../components/sentinel-bundle-settings.json"
+				}
+			}
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../../components/sentinel-bundle-object.json"
+					}
+				}
+			}
+		}
+	}
+}

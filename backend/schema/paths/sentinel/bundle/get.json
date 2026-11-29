@@ -1,0 +1,26 @@
+{
+	"operationId": "getSentinelBundle",
+	"summary": "Get the active rule bundle",
+	"tags": [
+		"sentinel"
+	],
+	"security": [
+		{
+			"bearerAuth": [
+				"admin"
+			]
+		}
+	],
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../../components/sentinel-bundle-object.json"
+					}
+				}
+			}
+		}
+	}
+}

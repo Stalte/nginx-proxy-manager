@@ -1,0 +1,18 @@
+{
+	"type": "object",
+	"description": "Rule bundle update settings",
+	"additionalProperties": false,
+	"properties": {
+		"url": {
+			"type": "string",
+			"maxLength": 2048,
+			"description": "https:// URL of bundle.json; <url>.sig holds its signature",
+			"example": ""
+		},
+		"auto_update": {
+			"type": "boolean",
+			"description": "Check the URL daily",
+			"example": false
+		}
+	}
+}

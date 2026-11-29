@@ -501,6 +501,34 @@
 			"put": {
 				"$ref": "./paths/sentinel/autoban/put.json"
 			}
+		},
+		"/sentinel/rules/from-template": {
+			"post": {
+				"$ref": "./paths/sentinel/rules/from-template/post.json"
+			}
+		},
+		"/sentinel/templates": {
+			"get": {
+				"$ref": "./paths/sentinel/templates/get.json"
+			}
+		},
+		"/sentinel/bundle": {
+			"get": {
+				"$ref": "./paths/sentinel/bundle/get.json"
+			},
+			"put": {
+				"$ref": "./paths/sentinel/bundle/put.json"
+			}
+		},
+		"/sentinel/bundle/check": {
+			"post": {
+				"$ref": "./paths/sentinel/bundle/check/post.json"
+			}
+		},
+		"/sentinel/bundle/upload": {
+			"post": {
+				"$ref": "./paths/sentinel/bundle/upload/post.json"
+			}
 		}
 	}
 }

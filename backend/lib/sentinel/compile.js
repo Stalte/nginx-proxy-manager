@@ -9,7 +9,7 @@ import fs from "node:fs";
 import { sentinel as logger } from "../../logger.js";
 import { encodeNet } from "./ip.js";
 import { checkFile, fromEntries, writeFile } from "./ipset.js";
-import { listRef, securityRule, underAttack } from "./validate.js";
+import { bodyInspection, listRef, securityRule, underAttack } from "./validate.js";
 
 /**
  * "under_attack" of a host in rules.json, or null when the mode is off (or the stored
@@ -37,6 +37,18 @@ const underAttackConfig = (row) => {
 	}
 };
 
+/**
+ * Body inspection of a host: {body: off|log|block, body_max_kb}; off when the stored
+ * settings are invalid.
+ */
+const bodyConfig = (row) => {
+	try {
+		return bodyInspection(row || {});
+	} catch {
+		return bodyInspection({});
+	}
+};
+
 export const PATHS = {
 	dir: "/data/sentinel",
 	rules: "/data/sentinel/rules.json",
@@ -54,11 +66,15 @@ export const PATHS = {
  * @param   {Object[]} input.lists             list rows
  * @param   {Object[]} input.proxyHosts        {id, enabled, block_exploits}
  * @param   {Object[]} input.redirectionHosts  {id, enabled, block_exploits}
- * @param   {Object[]} [input.hostSettings]    sentinel_host rows {proxy_host_id, under_attack, config}
+ * @param   {Object[]} [input.hostSettings]    sentinel_host rows {proxy_host_id, under_attack, config, body, body_max_kb}
+ * @param   {Object[]} [input.bodySignatures]  rule bundle signatures {id, pattern, options}
  * @param   {Object}   [paths]
  * @returns {{config: Object, listHashes: Set<string>, usesCountry: boolean}}
  */
-export const compile = ({ rules, lists, proxyHosts, redirectionHosts, hostSettings = [] }, paths = PATHS) => {
+export const compile = (
+	{ rules, lists, proxyHosts, redirectionHosts, hostSettings = [], bodySignatures = [] },
+	paths = PATHS,
+) => {
 	const listById = new Map(lists.map((l) => [Number(l.id), l]));
 	const listKind = (id) => listById.get(id)?.kind || "";
 	const hostIds = new Set(proxyHosts.map((h) => Number(h.id)));
@@ -187,6 +203,9 @@ export const compile = ({ rules, lists, proxyHosts, redirectionHosts, hostSettin
 		if (hs?.no_autoban) {
 			hj.no_autoban = true;
 		}
+		const bi = bodyConfig(hs);
+		hj.body = bi.body;
+		hj.body_max = bi.body_max_kb * 1024;
 		config.hosts[String(h.id)] = hj;
 	}
 	// redirection hosts get rules that apply to all hosts and exploit blocking
@@ -197,6 +216,13 @@ export const compile = ({ rules, lists, proxyHosts, redirectionHosts, hostSettin
 			if (sc.all) hj.rules.push(i + 1);
 		});
 		config.hosts[`r${h.id}`] = hj;
+	}
+	if (bodySignatures.length && Object.values(config.hosts).some((h) => h.body !== "off")) {
+		config.body_signatures = bodySignatures.map((sg) => ({
+			id: sg.id,
+			pattern: sg.pattern,
+			options: sg.options || "",
+		}));
 	}
 	return { config, listHashes, usesCountry };
 };

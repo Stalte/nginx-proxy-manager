@@ -1,0 +1,54 @@
+{
+	"operationId": "uploadSentinelBundle",
+	"summary": "Install a signed rule bundle",
+	"tags": [
+		"sentinel"
+	],
+	"security": [
+		{
+			"bearerAuth": [
+				"admin"
+			]
+		}
+	],
+	"requestBody": {
+		"description": "bundle.json and its signature file bundle.json.sig",
+		"required": true,
+		"content": {
+			"multipart/form-data": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": [
+						"bundle",
+						"signature"
+					],
+					"properties": {
+						"bundle": {
+							"type": "string",
+							"format": "binary",
+							"description": "bundle.json"
+						},
+						"signature": {
+							"type": "string",
+							"format": "binary",
+							"description": "bundle.json.sig (base64 Ed25519 signature)"
+						}
+					}
+				}
+			}
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../../../components/sentinel-bundle-object.json"
+					}
+				}
+			}
+		}
+	}
+}

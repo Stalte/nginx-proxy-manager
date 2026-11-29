@@ -618,3 +618,24 @@ export const alerts = (a) => {
 	errs.throwIfAny();
 	return out;
 };
+
+export const BODY = { modes: ["off", "log", "block"], defMaxKB: 1024, minMaxKB: 16, maxMaxKB: 8192 };
+
+/**
+ * Request body inspection settings of a proxy host: {body: off|log|block, body_max_kb}.
+ *
+ * @throws {ValidationErrors}
+ */
+export const bodyInspection = (h) => {
+	const errs = new ValidationErrors();
+	const body = h?.body || "off";
+	if (!BODY.modes.includes(body)) {
+		errs.add("body", "body inspection must be off, log or block");
+	}
+	const max = intIn(h?.body_max_kb, BODY.defMaxKB, BODY.minMaxKB, BODY.maxMaxKB);
+	if (max === null) {
+		errs.add("body_max_kb", `body inspection limit must be ${BODY.minMaxKB}-${BODY.maxMaxKB} KiB`);
+	}
+	errs.throwIfAny();
+	return { body, body_max_kb: max };
+};

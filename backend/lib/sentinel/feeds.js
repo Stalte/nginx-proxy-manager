@@ -211,14 +211,18 @@ export const parse = (kind, text) => {
 };
 
 /**
- * Downloads and parses a feed.
+ * Downloads an https:// URL (following redirects, refusing private addresses unless a
+ * proxy is configured), passing the body to onData in chunks.
  *
- * @param   {string} url
- * @param   {string} kind  ip | user_agent
- * @returns {Promise<Object>}  as parse()
+ * @param   {string}   url
+ * @param   {number}   maxBytes
+ * @param   {Function} onData    chunk → void (utf8 string, or Buffer when binary)
+ * @param   {Object}   [opts]
+ * @param   {string}   [opts.accept]
+ * @param   {boolean}  [opts.binary]
+ * @returns {Promise<void>}  resolves when the body is complete
  */
-export const fetchFeed = (url, kind) => {
-	const maxBytes = kind === "user_agent" ? MAX_UA_FEED_BYTES : MAX_IP_FEED_BYTES;
+export const download = (url, maxBytes, onData, { accept = "text/plain, */*", binary = false } = {}) => {
 	const useProxy = hasProxy();
 	const agent = useProxy ? new ProxyAgent() : undefined;
 
@@ -230,10 +234,8 @@ export const fetchFeed = (url, kind) => {
 				reject(err);
 				return;
 			}
-			const parser = kind === "user_agent" ? new UAFeedParser() : new IPFeedParser();
-			const splitter = lineSplitter(parser);
 			const opts = {
-				headers: { "User-Agent": "nginx-proxy-manager-sentinel", Accept: "text/plain, */*" },
+				headers: { "User-Agent": "nginx-proxy-manager-sentinel", Accept: accept },
 				timeout: 30000, // idle socket
 			};
 			if (agent) {
@@ -264,23 +266,20 @@ export const fetchFeed = (url, kind) => {
 					return;
 				}
 				let bytes = 0;
-				res.setEncoding("utf8");
+				if (!binary) res.setEncoding("utf8");
 				res.on("data", (chunk) => {
 					bytes += Buffer.byteLength(chunk);
 					if (bytes > maxBytes) {
-						req.destroy(new Error(`the feed is larger than ${Math.round(maxBytes / 1048576)} MB`));
+						req.destroy(new Error(`the download is larger than ${Math.round(maxBytes / 1048576)} MB`));
 						return;
 					}
-					splitter.write(chunk);
-				});
-				res.on("end", () => {
 					try {
-						splitter.end();
-						resolve(parser.finish());
+						onData(chunk);
 					} catch (err) {
-						reject(err);
+						req.destroy(err);
 					}
 				});
+				res.on("end", () => resolve());
 				res.on("error", reject);
 			});
 			const timer = setTimeout(() => req.destroy(new Error("the download timed out")), TIMEOUT_MS);
@@ -290,4 +289,20 @@ export const fetchFeed = (url, kind) => {
 		});
 
 	return get(url, 0);
+};
+
+/**
+ * Downloads and parses a feed.
+ *
+ * @param   {string} url
+ * @param   {string} kind  ip | user_agent
+ * @returns {Promise<Object>}  as parse()
+ */
+export const fetchFeed = async (url, kind) => {
+	const maxBytes = kind === "user_agent" ? MAX_UA_FEED_BYTES : MAX_IP_FEED_BYTES;
+	const parser = kind === "user_agent" ? new UAFeedParser() : new IPFeedParser();
+	const splitter = lineSplitter(parser);
+	await download(url, maxBytes, (chunk) => splitter.write(chunk));
+	splitter.end();
+	return parser.finish();
 };
